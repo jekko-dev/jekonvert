@@ -71,11 +71,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status); self.common(); self.send_header('Content-Type',mime); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
     def error_json(self,status,message): self.data(status,json.dumps({'error':message}).encode(),'application/json; charset=utf-8')
     def do_GET(self):
-        if self.path=='/health': return self.data(200,b'ok','text/plain')
-        if self.path=='/': return self.data(200,(ROOT/'templates/index.html').read_bytes(),'text/html; charset=utf-8')
+        path = urlsplit(self.path).path
+        if path=='/favicon.ico': return self.data(204,b'','image/x-icon')
+        if path=='/health': return self.data(200,b'ok','text/plain')
+        if path in ('/', '/index.html'): return self.data(200,(ROOT/'templates/index.html').read_bytes(),'text/html; charset=utf-8')
         self.error_json(404,'Halaman tidak ditemukan.')
     def do_POST(self):
-        if self.path!='/api/convert': return self.error_json(404,'Tidak ditemukan.')
+        if urlsplit(self.path).path!='/api/convert': return self.error_json(404,'Tidak ditemukan.')
         if self.headers.get('Sec-Fetch-Site') not in (None,'same-origin','none'): return self.error_json(403,'Permintaan lintas situs ditolak.')
         if self.headers.get('Content-Type','').split(';')[0] != 'application/json': return self.error_json(415,'Format permintaan tidak valid.')
         try:
